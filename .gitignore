@@ -1,0 +1,16 @@
+node_modules
+.next
+next-env.d.ts
+.claude
+*.zip
+
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.release-work/
+*.log
+*.tar.gz
+*.tar.gz.sha256
+public/downloads/*.apk
+public/downloads/*.exe

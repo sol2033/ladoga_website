@@ -1,0 +1,666 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #efe6d2;
+  --paper-light: #f6f1e6;
+  --kraft: #e4d2ae;
+  --ink: #1a1714;
+  --red: #d2261c;
+  --red-deep: #a81e17;
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-reveal: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 8rem;
+  scrollbar-gutter: stable;
+}
+
+body {
+  position: relative;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+/* Печатная фактура, как на слайдах презентации.
+   ::before — бумага: зерно, неровный тон, волокна (multiply, затемняет);
+   ::after — износ краски: светлые крапины и потёртости, заметные
+   на красных и чёрных плашках (screen, на бумаге почти не видно). */
+body::before,
+body::after {
+  content: "";
+  /* привязано к странице, а не к экрану: фактура едет вместе с текстом */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background-size: 768px 768px;
+}
+body::before {
+  background-image: url("/img/tex-paper.webp");
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+body::after {
+  background-image: url("/img/tex-wear.webp");
+  mix-blend-mode: screen;
+  opacity: 0.3;
+}
+
+@layer components {
+  /* Веер лучей: красные лучи из точки (--x, --y) */
+  .sunburst {
+    background-image: repeating-conic-gradient(
+      from 0deg at var(--x, 50%) var(--y, 50%),
+      var(--red) 0deg 7deg,
+      transparent 7deg 14deg
+    );
+  }
+
+  /* Косые полосы «////» на концах лент */
+  .stripes {
+    background-image: repeating-linear-gradient(
+      120deg,
+      var(--red) 0 14px,
+      transparent 14px 28px
+    );
+  }
+  .stripes-paper {
+    background-image: repeating-linear-gradient(
+      120deg,
+      var(--paper) 0 10px,
+      transparent 10px 24px
+    );
+  }
+
+  /* Растр газетной печати */
+  .halftone {
+    background-image: radial-gradient(var(--ink) 30%, transparent 32%);
+    background-size: 6px 6px;
+  }
+
+  /* Ч/б фото-вырезка, печатается «на бумагу» */
+  .photo {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+    font-family: var(--font-oswald), sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 0;
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) ease-out,
+      color var(--motion-fast) ease-out;
+  }
+  .btn:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: var(--paper);
+    box-shadow: 0 0 0 0 var(--ink);
+  }
+  .btn-primary:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 4px 4px 0 0 var(--ink);
+  }
+  .btn-secondary {
+    border: 2px solid var(--ink);
+    color: var(--ink);
+  }
+  .btn-secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-on-red {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 0 0 0 var(--paper);
+  }
+  .btn-on-red:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 4px 4px 0 0 var(--paper);
+  }
+  .btn-on-red:focus-visible {
+    outline-color: var(--paper);
+  }
+}
+
+::selection {
+  background: var(--red);
+  color: var(--paper);
+}
+button,
+input,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.search-field:focus-within {
+  box-shadow: 4px 4px 0 var(--red);
+}
+.search-field input:focus-visible {
+  outline: none;
+}
+button {
+  touch-action: manipulation;
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 200;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.skip-link:focus {
+  top: 12px;
+}
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 110;
+  pointer-events: none;
+}
+.reading-progress > div {
+  height: 100%;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.nav-link {
+  position: relative;
+  padding: 6px 0;
+  transition: color var(--motion-fast) ease-out;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.nav-link:hover,
+.nav-link[aria-current] {
+  color: var(--red);
+}
+.nav-link:hover::after,
+.nav-link[aria-current]::after {
+  transform: scaleX(1);
+}
+.back-top {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 101;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity var(--motion-base),
+    transform var(--motion-base),
+    visibility var(--motion-base),
+    background-color var(--motion-fast);
+}
+.back-top.is-shown {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+.back-top:hover {
+  background: var(--red);
+}
+.reveal {
+  opacity: 0;
+  translate: 16px 24px;
+  transition:
+    opacity var(--motion-reveal) var(--ease-out),
+    translate var(--motion-reveal) var(--ease-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+.hero-copy {
+  container-type: inline-size;
+  animation: print-in 450ms var(--ease-out) both;
+}
+.hero-car {
+  animation: car-in 450ms var(--ease-out) both;
+}
+.hero-accent {
+  height: 56px;
+  background: var(--red);
+  clip-path: polygon(100% 0, 100% 55%, 64% 100%);
+}
+.hero-kicker {
+  border-left: 3px solid var(--red);
+  padding-left: 10px;
+}
+.hero-product {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: min(1em, 17cqw);
+}
+/* Один небольшой отступ вместо суммы нижнего и верхнего полей разделов. */
+.section-block {
+  padding-top: 24px;
+}
+.section-dark {
+  padding-block: 32px;
+}
+.audience-section {
+  padding-top: 24px;
+}
+#faq {
+  padding-bottom: 24px;
+}
+.demo-cta {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: color var(--motion-fast);
+}
+.demo-cta:hover {
+  color: var(--red);
+}
+.feature-card {
+  transition:
+    box-shadow var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out);
+}
+.demo-shell {
+  position: relative;
+}
+.demo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.demo-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--red);
+}
+.demo-phone {
+  box-shadow: 7px 7px 0 var(--red);
+}
+.demo-tabs button,
+.mode-button,
+.platform-switch button {
+  font-family: var(--font-oswald), sans-serif;
+  font-weight: 600;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.demo-tabs button {
+  padding: 7px 2px;
+  border-bottom: 2px solid rgb(239 230 210 / 0.2);
+  color: rgb(239 230 210 / 0.65);
+  font-size: 12px;
+}
+.demo-tabs button[aria-pressed="true"] {
+  color: var(--paper);
+  border-color: var(--red);
+  background: rgb(239 230 210 / 0.05);
+}
+.demo-screen {
+  min-height: 260px;
+}
+/* Сетка сохраняет размер самого большого состояния на текущей ширине. */
+.stable-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+}
+.stable-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.stable-panel[data-active="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.stable-panel[data-active="true"] {
+  animation: screen-in var(--motion-base) var(--ease-out);
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--paper);
+  flex-shrink: 0;
+}
+.status-dot.is-live {
+  background: var(--red);
+}
+.graph-panel {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 23px,
+    rgb(239 230 210 / 0.04) 23px 24px
+  );
+}
+.meter-track {
+  height: 5px;
+  background: rgb(239 230 210 / 0.15);
+}
+.meter-track > div {
+  height: 100%;
+  background: var(--red);
+  transition: width var(--motion-base) ease-out;
+}
+.demo-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.demo-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--red);
+  padding: 6px 10px;
+  font-size: 11px;
+  min-width: 94px;
+  justify-content: center;
+}
+.mode-button {
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  padding: 6px 3px;
+  font-size: 12px;
+  background: var(--paper);
+}
+.mode-button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ecu-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 2px solid rgb(239 230 210 / 0.4);
+  padding: 8px 10px;
+  color: var(--paper);
+  font-family: var(--font-pt-mono), monospace;
+  font-size: 12px;
+  text-align: left;
+  max-width: 100%;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.ecu-chip[aria-pressed="true"] {
+  border-color: var(--red);
+  background: var(--red);
+}
+.ecu-result {
+  min-height: 78px;
+}
+.ecu-check {
+  flex-shrink: 0;
+  opacity: 0;
+}
+.ecu-chip[aria-pressed="true"] .ecu-check {
+  opacity: 1;
+}
+.platform-switch {
+  border: 2px solid rgb(239 230 210 / 0.5);
+}
+.platform-switch button {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+.platform-switch button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.guide-steps {
+  border-right: 2px solid rgb(239 230 210 / 0.25);
+}
+.guide-steps button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  min-height: 84px;
+  padding: 16px 20px;
+  text-align: left;
+  font-family: var(--font-oswald), sans-serif;
+  font-size: 19px;
+  transition: background-color var(--motion-fast);
+}
+.guide-steps button + button {
+  border-top: 2px solid rgb(239 230 210 / 0.25);
+}
+.guide-steps button[aria-pressed="true"] {
+  background: var(--red);
+}
+.guide-number {
+  font-family: var(--font-pt-mono), monospace;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.guide-back:disabled {
+  visibility: hidden;
+}
+.guide-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-oswald), sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--red);
+  padding-bottom: 4px;
+}
+.faq-plus {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.faq-plus::before,
+.faq-plus::after {
+  content: "";
+  position: absolute;
+  background: var(--red);
+}
+.faq-plus::before {
+  width: 24px;
+  height: 3px;
+  top: 11px;
+  left: 0;
+}
+.faq-plus::after {
+  height: 24px;
+  width: 3px;
+  left: 11px;
+  top: 0;
+}
+.faq-item[data-open="true"] .faq-plus {
+  transform: rotate(45deg);
+}
+.download-dialog {
+  width: min(94vw, 510px);
+  max-height: 90dvh;
+  padding: 0;
+  background: transparent;
+  overflow: auto;
+}
+.download-dialog[open] {
+  animation: dialog-in var(--motion-base) var(--ease-out);
+}
+.download-dialog.is-closing {
+  animation: dialog-out var(--motion-fast) ease-in forwards;
+}
+.download-dialog::backdrop {
+  background: rgb(26 23 20 / 0.8);
+  backdrop-filter: blur(3px);
+}
+.dialog-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+}
+.btn:active {
+  transform: translate(0, 0);
+  box-shadow: none;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes print-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes car-in {
+  from {
+    opacity: 0;
+    translate: -35px 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (hover: hover) {
+  .feature-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 5px 5px 0 var(--red);
+  }
+  .ecu-chip:hover {
+    border-color: var(--red);
+    background: var(--red);
+  }
+  .demo-tabs button:hover {
+    color: var(--paper);
+    border-color: var(--red);
+  }
+  .mode-button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .platform-switch button:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .guide-steps button:hover {
+    background: var(--red);
+  }
+}
+@media (max-width: 767px) {
+  .guide-steps {
+    border-right: 0;
+    border-bottom: 2px solid rgb(239 230 210 / 0.25);
+  }
+  .guide-steps button {
+    min-height: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    translate: none;
+  }
+  .feature-card:hover,
+  .btn:hover {
+    transform: none;
+  }
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+footer :focus-visible {
+  outline-color: var(--ink);
+}

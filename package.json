@@ -1,0 +1,32 @@
+{
+  "name": "vazlab-landing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "serve": "next start -H 127.0.0.1 -p 3000"
+  },
+  "dependencies": {
+    "lucide-react": "^0.460.0",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "8.5.32",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "postcss": "$postcss"
+  }
+}

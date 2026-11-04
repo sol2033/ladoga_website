@@ -1,0 +1,39 @@
+name: Check website container
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build production image
+        run: docker build --tag ladoga72-site:ci .
+      - name: Check container startup
+        run: |
+          docker run --detach --name ladoga-site-check --publish 127.0.0.1:3072:3000 ladoga72-site:ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3072/api/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs ladoga-site-check
+          exit 1
+      - name: Stop check container
+        if: always()
+        run: docker rm --force ladoga-site-check 2>/dev/null || true
