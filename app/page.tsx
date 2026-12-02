@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Bluetooth, Download, Monitor, Play, Usb, Wifi } from "lucide-react";
+import { Bluetooth, Download, Monitor, Play, Send, Usb, Wifi } from "lucide-react";
 import { getDownloads } from "./downloads";
 import {
   ConnectionGuide,
@@ -606,6 +606,12 @@ export default async function Home() {
                 <Monitor size={20} /> Windows (.exe)
               </DownloadAction>
             </div>
+            <a
+              href="https://t.me/ladoga_72"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-paper underline underline-offset-4 hover:no-underline"
+            >
+              <Send size={18} aria-hidden="true" /> Мы в Telegram
+            </a>
           </div>
         </div>
         <div className="bg-ink px-4 py-5 text-paper sm:px-6">
