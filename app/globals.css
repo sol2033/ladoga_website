@@ -84,14 +84,6 @@ body::after {
     background-size: 6px 6px;
   }
 
-  /* Ч/б фото-вырезка, печатается «на бумагу» */
-  .photo {
-    position: relative;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-  }
-
   .btn {
     display: inline-flex;
     align-items: center;

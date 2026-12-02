@@ -16,6 +16,7 @@ export const revalidate = 300;
 /* Иллюстрации в стиле презентации: ч/б фотомонтаж на бумажном фоне */
 const IMG = {
   heroCar: "/img/hero-car.webp",
+  heroCarSmall: "/img/hero-car-768.webp",
   bridge: "/img/bridge.webp",
   ecu: "/img/ecu.webp",
   megaphone: "/img/megaphone.webp",
@@ -68,17 +69,17 @@ function Bullet({
 function Photo({
   src,
   className = "",
-  style,
 }: {
   src: string;
   className?: string;
-  style?: CSSProperties;
 }) {
   return (
-    <div
-      aria-hidden
-      className={`photo ${className}`}
-      style={{ backgroundImage: `url(${src})`, ...style }}
+    <img
+      alt=""
+      src={src}
+      loading="lazy"
+      decoding="async"
+      className={`absolute inset-0 h-full w-full object-contain ${className}`}
     />
   );
 }
@@ -263,9 +264,13 @@ export default async function Home() {
                 className="absolute -inset-x-4 inset-y-0 -z-10 bg-red lg:hidden"
                 style={{ clipPath: "polygon(0 22%, 100% 0, 100% 78%, 0 100%)" }}
               />
-              <Photo
+              <img
+                alt=""
                 src={IMG.heroCar}
-                className="hero-car absolute inset-0 bg-contain"
+                srcSet={`${IMG.heroCarSmall} 768w, ${IMG.heroCar} 1312w`}
+                sizes="(min-width: 1152px) 755px, (min-width: 1024px) calc(60vw + 64px), (min-width: 640px) calc(100vw - 32px), calc(100vw - 16px)"
+                fetchPriority="high"
+                className="hero-car absolute inset-0 h-full w-full object-contain"
               />
             </div>
 
@@ -330,7 +335,7 @@ export default async function Home() {
             <div className="relative -mx-4 mb-6 mt-4 aspect-[1400/452] sm:-mx-6 lg:-mx-16">
               <Photo
                 src={IMG.bridge}
-                className="absolute inset-0 bg-contain bg-bottom"
+                className="object-bottom"
               />
             </div>
             <div>
@@ -465,7 +470,7 @@ export default async function Home() {
             <div className="relative -mx-4 mt-4 aspect-[3/1] sm:-mx-6">
               <Photo
                 src={IMG.garages}
-                className="absolute inset-0 bg-contain bg-bottom"
+                className="object-bottom"
               />
             </div>
           </div>
@@ -475,7 +480,7 @@ export default async function Home() {
           <Banner word="ЭБУ." subtitle="Читаем то, чего нет в документации" />
           <div className="mx-auto mt-6 grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.3fr_1fr]">
             <div className="relative -mx-2 aspect-[1259/750] lg:-ml-16">
-              <Photo src={IMG.ecu} className="absolute inset-0 bg-contain" />
+              <Photo src={IMG.ecu} />
             </div>
             <div>
               <div className="bg-ink px-5 py-3 font-display text-2xl font-semibold text-paper sm:text-3xl">
@@ -535,7 +540,7 @@ export default async function Home() {
                 />
                 <Photo
                   src={IMG.adapter}
-                  className="absolute inset-0 bg-contain bg-bottom"
+                  className="object-bottom"
                 />
               </div>
             </div>
@@ -548,10 +553,7 @@ export default async function Home() {
           <Banner word="Вопросы." subtitle="Частые вопросы" />
           <div className="mx-auto mt-6 grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
             <div className="relative mx-auto aspect-[1323/877] w-full max-w-md lg:max-w-none">
-              <Photo
-                src={IMG.screwdriver}
-                className="absolute inset-0 bg-contain"
-              />
+              <Photo src={IMG.screwdriver} />
             </div>
             <FaqAccordion items={FAQ} />
           </div>
@@ -572,7 +574,7 @@ export default async function Home() {
           <div className="relative order-2 -mx-4 aspect-[1233/736] sm:mx-0 lg:order-1 lg:-ml-16">
             <Photo
               src={IMG.megaphone}
-              className="absolute inset-0 bg-contain bg-bottom"
+              className="object-bottom"
             />
           </div>
           <div className="order-1 pb-4 lg:order-2 lg:pb-12">
